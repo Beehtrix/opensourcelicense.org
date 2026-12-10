@@ -1,0 +1,18 @@
+# robots.txt for opensourcelicense.org
+# Everything stays crawlable except parameterized compare URLs and utility
+# routes. Thin cells and long-tail locales are excluded via noindex meta +
+# the sitemap filter instead, so Google can still see and drop them.
+User-agent: *
+Allow: /
+Disallow: /*compare?*
+Disallow: /compare?*
+Disallow: /search
+Disallow: /*/search
+Disallow: /r
+Disallow: /*/r
+# "/r" prefix-matches the /ro, /rm and /ru locale roots; keep those crawlable.
+Allow: /ro
+Allow: /rm
+Allow: /ru
+
+Sitemap: https://opensourcelicense.org/sitemap-index.xml

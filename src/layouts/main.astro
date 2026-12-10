@@ -5,7 +5,7 @@ import Header from "@/components/site/Header.astro";
 import Footer from "@/components/site/Footer.astro";
 import LangSuggest from "@/components/site/LangSuggest.astro";
 import Analytics from "@/components/site/Analytics.astro";
-import { DEFAULT_LOCALE, LOCALES, LOCALE_META } from "@/domain/locales";
+import { DEFAULT_LOCALE, INDEXABLE_LOCALES, isIndexableLocale, LOCALE_META } from "@/domain/locales";
 import { localizedPath, stripLocale, type Locale } from "@/lib/i18n";
 import { pageContext } from "@/lib/page";
 
@@ -29,11 +29,16 @@ const { path } = stripLocale(Astro.url.pathname);
 const site = Astro.site ?? new URL("https://opensourcelicense.org");
 const canonical = new URL(localizedPath(locale, path), site).href;
 const meta = LOCALE_META[locale];
-// hreflang alternates: every locale, plus regional aliases that point to the same page.
-const alternates = LOCALES.flatMap((l) => {
-  const href = new URL(localizedPath(l, path), site).href;
-  return [LOCALE_META[l].tag, ...(LOCALE_META[l].hreflangAliases ?? [])].map((hreflang) => ({ hreflang, href }));
-});
+// Long-tail locales stay live for visitors but are kept out of search indexes.
+const shouldNoindex = noindex || !isIndexableLocale(locale);
+// hreflang alternates: indexable locales only, plus regional aliases that point
+// to the same page. Omitted entirely on noindex pages to avoid mixed signals.
+const alternates = shouldNoindex
+  ? []
+  : INDEXABLE_LOCALES.flatMap((l) => {
+      const href = new URL(localizedPath(l, path), site).href;
+      return [LOCALE_META[l].tag, ...(LOCALE_META[l].hreflangAliases ?? [])].map((hreflang) => ({ hreflang, href }));
+    });
 ---
 
 <html lang={meta.tag} dir={meta.dir}>
@@ -47,8 +52,8 @@ const alternates = LOCALES.flatMap((l) => {
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
     {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
-    <link rel="alternate" hreflang="x-default" href={new URL(path, site).href} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {!shouldNoindex && <link rel="alternate" hreflang="x-default" href={new URL(path, site).href} />}
+    {shouldNoindex && <meta name="robots" content="noindex, follow" />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonical} />

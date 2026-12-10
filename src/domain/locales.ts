@@ -47,6 +47,18 @@ export const LOCALES = [
 ] as const;
 export type Locale = (typeof LOCALES)[number];
 
+/**
+ * Locales submitted to search indexes. Every locale in LOCALES stays live for
+ * visitors, but only these are linked by hreflang and listed in the sitemap;
+ * the rest get a noindex robots meta. Growing this list again only makes sense
+ * once a locale has enough translated, reviewed content to stand on its own.
+ */
+export const INDEXABLE_LOCALES = ["en", "zh-cn", "zh-tw", "ja", "ko", "de", "fr", "es", "pt-br", "ru"] as const;
+
+export function isIndexableLocale(locale: string): boolean {
+  return (INDEXABLE_LOCALES as readonly string[]).includes(locale);
+}
+
 export interface LocaleMeta {
   /** BCP 47 tag for <html lang> and hreflang */
   tag: string;

@@ -30,7 +30,7 @@ const cases = [...new Set([...(cell.caseRef ? [cell.caseRef] : []), ...(cat.case
 const report = issueUrl(`Cell ${id} × ${lic.spdx} looks wrong`, `Cell: ${id} × ${lic.spdx}\nCurrent verdict: ${cell.verdict}\n\nWhy it is wrong (quote the clause):\n`);
 ---
 
-<Layout locale={locale} title={title} description={`${lic.shortName}: ${verdictLabel}${note ? ` — ${note}` : ""}`} searchable={false}>
+<Layout locale={locale} title={title} description={`${lic.shortName}: ${verdictLabel}${note ? ` — ${note}` : ""}`} searchable={false} noindex>
   <p class="mb-2 flex flex-wrap gap-4">
     <a href={href(`/scenarios/${id}`)}>← {id}</a>
     <a href={href(`/licenses/${slug}`)}>← {lic.shortName}</a>

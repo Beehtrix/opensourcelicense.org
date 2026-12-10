@@ -7,6 +7,7 @@ import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
 import integrity from "./src/integrations/integrity.ts";
 import { DEFAULT_LOCALE, LOCALES } from "./src/domain/locales.ts";
+import { inSitemap } from "./src/domain/sitemap.ts";
 
 // https://astro.build/config
 export default defineConfig({
@@ -31,7 +32,9 @@ export default defineConfig({
     // hreflang alternates live in each page's <head> (src/layouts/main.astro). Repeating
     // 42+ alternates per URL here made one sitemap file about 200 MB, over the 25 MiB
     // Workers asset limit and Google's 50 MB sitemap limit.
-    sitemap({ entryLimit: 10000 }),
+    // Only indexable locales and indexable routes go to Google; thin cells and
+    // utility pages are crawlable but carry noindex (see src/layouts/main.astro).
+    sitemap({ entryLimit: 10000, filter: inSitemap }),
   ],
 
   fonts: [
